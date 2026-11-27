@@ -5,7 +5,7 @@ from django.core.management import call_command
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from warehouse.models import Location, Pallet, Shuttle, User
+from warehouse.models import Location, MovementLog, Pallet, Shuttle, User
 
 
 class WarehouseApiTests(APITestCase):
@@ -84,6 +84,9 @@ class WarehouseApiTests(APITestCase):
         )
         self.assertEqual(res_unload.status_code, status.HTTP_200_OK)
         self.assertFalse(Pallet.objects.filter(location_id="A2").exists())
+        self.assertEqual(
+            MovementLog.objects.filter(pallet_number="PLT-9001").count(), 2
+        )
 
     def test_rbac_enforcement(self):
         self._login("test_auditor", "AuditorPass12345!")

@@ -9,13 +9,14 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView
 
-from .models import Location, OccupancyHistory, Pallet, Shuttle, User
+from .models import Location, MovementLog, OccupancyHistory, Pallet, Shuttle, User
 from .permissions import IsAdminRole, IsAuditorOrAdmin, IsTechnicianOrAdmin
 from .serializers import (
     CreateUserSerializer,
     CustomTokenObtainPairSerializer,
     LoadPalletSerializer,
     LocationSerializer,
+    MovementLogSerializer,
     OccupancyHistorySerializer,
     PalletSerializer,
     ResetPasswordSerializer,
@@ -114,6 +115,15 @@ class LoadPalletView(APIView):
                 location=location,
                 loaded_by=request.user,
             )
+            MovementLog.objects.create(
+                action=MovementLog.Action.LOAD,
+                pallet_number=pallet.pallet_number,
+                barcode=pallet.barcode,
+                item_name=pallet.item_name,
+                quantity=pallet.quantity,
+                location_code=location.code,
+                actor=request.user,
+            )
             sync_today_occupancy()
 
         return Response(
@@ -159,6 +169,15 @@ class UnloadPalletView(APIView):
                 )
 
             removed_number = pallet.pallet_number
+            MovementLog.objects.create(
+                action=MovementLog.Action.UNLOAD,
+                pallet_number=pallet.pallet_number,
+                barcode=pallet.barcode,
+                item_name=pallet.item_name,
+                quantity=pallet.quantity,
+                location_code=loc_code,
+                actor=request.user,
+            )
             pallet.delete()
             sync_today_occupancy()
 
@@ -198,6 +217,7 @@ class AuditorDashboardView(APIView):
             date__gte=start_date, date__lte=today
         ).order_by("date")
         pallets = Pallet.objects.select_related("location", "loaded_by").all()
+        movements = MovementLog.objects.select_related("actor")[:25]
         occupied_count = pallets.count()
 
         return Response(
@@ -212,6 +232,7 @@ class AuditorDashboardView(APIView):
                 },
                 "history": OccupancyHistorySerializer(history, many=True).data,
                 "pallets": PalletSerializer(pallets, many=True).data,
+                "movements": MovementLogSerializer(movements, many=True).data,
             }
         )
 

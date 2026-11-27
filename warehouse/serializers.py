@@ -2,7 +2,7 @@ from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-from .models import Location, OccupancyHistory, Pallet, Shuttle, User
+from .models import Location, MovementLog, OccupancyHistory, Pallet, Shuttle, User
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -147,3 +147,24 @@ class OccupancyHistorySerializer(serializers.ModelSerializer):
     class Meta:
         model = OccupancyHistory
         fields = ("date", "occupied_count", "free_count")
+
+
+class MovementLogSerializer(serializers.ModelSerializer):
+    actor_username = serializers.CharField(
+        source="actor.username", read_only=True, default=None
+    )
+
+    class Meta:
+        model = MovementLog
+        fields = (
+            "id",
+            "action",
+            "pallet_number",
+            "barcode",
+            "item_name",
+            "quantity",
+            "location_code",
+            "actor_username",
+            "created_at",
+        )
+

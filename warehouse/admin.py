@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 
-from .models import Location, OccupancyHistory, Pallet, Shuttle, User
+from .models import Location, MovementLog, OccupancyHistory, Pallet, Shuttle, User
 
 
 @admin.register(User)
@@ -14,3 +14,4 @@ admin.site.register(Location)
 admin.site.register(Pallet)
 admin.site.register(Shuttle)
 admin.site.register(OccupancyHistory)
+admin.site.register(MovementLog)

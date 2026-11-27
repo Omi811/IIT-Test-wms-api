@@ -108,3 +108,33 @@ class OccupancyHistory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.date}: {self.occupied_count}/24 occupied"
+
+
+class MovementLog(models.Model):
+    """Immutable audit log of pallet LOAD and UNLOAD operations."""
+
+    class Action(models.TextChoices):
+        LOAD = "LOAD", "Load"
+        UNLOAD = "UNLOAD", "Unload"
+
+    action = models.CharField(max_length=10, choices=Action.choices)
+    pallet_number = models.CharField(max_length=64)
+    barcode = models.CharField(max_length=64)
+    item_name = models.CharField(max_length=128)
+    quantity = models.PositiveIntegerField()
+    location_code = models.CharField(max_length=2)
+    actor = models.ForeignKey(
+        User,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="movements",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.action} {self.pallet_number} @ {self.location_code}"
+
